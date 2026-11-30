@@ -67,7 +67,7 @@
           &kp Z      &kp X      &kp C      &kp V      &kp B          &kp N      &kp M      &semicomma &dotco     &kp FSLH
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│ CTRL     │ ALT/GUI  │ SHIFT    │  TAB     │ SPACE/L1 │   │ ENTER    │ VOL DN   │ MUTE     │ VOL UP   │ ESC      │
-           &kp LCTRL  &ht RALT LGUI &kp LSHFT &kp TAB  &lt 1 SPACE  &kp ENTER &kp C_VOL_DN &kp C_MUTE &kp C_VOL_UP &kp ESC
+           &kp LCTRL  &ht LALT LGUI &kp LSHFT &kp TAB  &lt 1 SPACE  &kp ENTER &kp C_VOL_DN &ht RALT C_MUTE &kp C_VOL_UP &kp ESC
         //╰──────────┴──────────┴──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────┴──────────┴──────────╯
             >;
         };
