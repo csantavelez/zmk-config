@@ -81,8 +81,8 @@
         //│  \       │  '       │ ( / <    │ ) / >    │  %       │   │ -        │ 4        │ 5        │ 6        │  0       │
            &kp BSLH   &kp SQT    &lparlt    &rpargt    &kp PRCNT      &kp MINUS  &kp N4     &kp N5     &kp N6     &kp N0
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│ ` / ~    │  ^       │  [       │  ]       │   &      │   │ +        │ 1        │  2       │ 3        │  *       │
-           &kp GRAVE  &kp CARET  &kp LBKT   &kp RBKT   &kp AMPS       &kp PLUS   &kp N1     &kp N2     &kp N3     &kp ASTRK
+        //│ ` / ~    │  ^       │  [       │  ]       │   &      │   │ +        │ 1        │  2       │ 3        │  /       │
+           &kp GRAVE  &kp CARET  &kp LBKT   &kp RBKT   &kp AMPS       &kp PLUS   &kp N1     &kp N2     &kp N3     &kp FSLH
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│          │          │          │          │          │   │ BT/BOOT  │ LEFT     │ DOWN     │ UP       │ RIGHT    │
            &trans     &trans     &trans     &trans     &trans         &mo 2      &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT
