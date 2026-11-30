@@ -57,7 +57,7 @@
         default_layer {
             bindings = <
         //╭──────────┬──────────┬──────────┬──────────┬──────────╮   ╭──────────┬──────────┬──────────┬──────────┬──────────╮
-        //│  Q       │  W       │  E       │  R       │  T       │   │  Y       │  U       │  I       │  O       │  P       │
+        //│  Q       │  W       │  E       │  R       │  T       │   │  Y       │  U       │  I       │  O       │  BSPC    │
            &kp Q      &kp W      &kp E      &kp R      &kp T          &kp Y      &kp U      &kp I      &kp O      &kp BSPC
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│  A       │  S       │  D       │  F       │  G       │   │  H       │  J       │  K       │  L       │; / SHIFT │
@@ -66,8 +66,8 @@
         //│  Z       │  X       │  C       │  V       │  B       │   │  N       │  M       │ , ;      │ . :      │ / ?      │
           &kp Z      &kp X      &kp C      &kp V      &kp B          &kp N      &kp M      &semicomma &dotco     &kp FSLH
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│ CTRL     │ ALT/GUI  │ TAB      │ SHIFT    │ SPACE/L1 │   │ ENTER    │ LEFT     │ DOWN     │ UP       │ RIGHT    │
-           &kp LCTRL  &ht LALT LGUI &kp TAB &kp LSHFT &lt 1 SPACE  &kp ENTER  &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT
+        //│ CTRL     │ ALT/GUI  │ TAB      │ SHIFT    │ SPACE/L1 │   │ ENTER    │ VOL DN   │ MUTE     │ VOL UP   │ ESC      │
+           &kp LCTRL  &ht LALT LGUI &kp TAB &kp LSHFT &lt 1 SPACE  &kp ENTER &kp C_VOL_DN &kp C_MUTE &kp C_VOL_UP &kp ESC
         //╰──────────┴──────────┴──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────┴──────────┴──────────╯
             >;
         };
@@ -75,17 +75,17 @@
         left_layer {
             bindings = <
         //╭──────────┬──────────┬──────────┬──────────┬──────────╮   ╭──────────┬──────────┬──────────┬──────────┬──────────╮
-        //│ ESC      │  !       │  @       │  #       │  $       │   │ =        │ 7        │ 8        │ 9        │  BSPC    │
-           &kp ESC    &kp EXCL   &kp AT     &kp HASH   &kp DLLR       &kp EQUAL  &kp N7     &kp N8     &kp N9     &trans
+        //│ !        │  @       │  #       │  $       │  %       │   │ *        │ 7        │ 8        │ 9        │          │
+           &kp EXCL   &kp AT     &kp HASH   &kp DLLR   &kp PRCNT      &kp ASTRK  &kp N7     &kp N8     &kp N9     &trans
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│  \       │  '       │ ( / <    │ ) / >    │  %       │   │ -        │ 4        │ 5        │ 6        │  0       │
            &kp BSLH   &kp SQT    &lparlt    &rpargt    &kp PRCNT      &kp MINUS  &kp N4     &kp N5     &kp N6     &kp N0
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│ ` / ~    │  ^       │  [       │  ]       │   &      │   │ +        │ 1        │  2       │ 3        │  *       │
-           &kp GRAVE  &kp CARET  &kp LBKT   &kp RBKT   &kp AMPS       &kp PLUS   &kp N1     &kp N2     &kp N3     &kp ASTRK
+        //│ ` / ~    │  ^       │  [       │  ]       │   &      │   │ +        │ 1        │  2       │ 3        │  /       │
+           &kp GRAVE  &kp CARET  &kp LBKT   &kp RBKT   &kp AMPS       &kp PLUS   &kp N1     &kp N2     &kp N3     &kp FSLH
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│          │          │          │          │          │   │ BT/BOOT  │ VOL DN   │ BRI DN   │ BRI UP   │ VOL UP   │
-           &trans     &trans     &trans     &trans     &trans         &mo 2   &kp C_VOL_DN &kp C_BRI_DN &kp C_BRI_UP &kp C_VOL_UP
+        //│          │          │          │          │          │   │ BT/BOOT  │ LEFT     │ DOWN     │ UP       │ RIGHT    │
+           &trans     &trans     &trans     &trans     &trans         &mo 2      &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT
         //╰──────────┴──────────┴──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────┴──────────┴──────────╯
             >;
         };
