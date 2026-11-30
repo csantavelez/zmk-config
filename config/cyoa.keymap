@@ -75,8 +75,8 @@
         left_layer {
             bindings = <
         //╭──────────┬──────────┬──────────┬──────────┬──────────╮   ╭──────────┬──────────┬──────────┬──────────┬──────────╮
-        //│ !        │  @       │  #       │  $       │  %       │   │ *        │ 7        │ 8        │ 9        │ BSPC     │
-           &kp EXCL   &kp AT     &kp HASH   &kp DLLR   &kp PRCNT      &kp ASTRK  &kp N7     &kp N8     &kp N9     &kp BSPC
+        //│ !        │  @       │  #       │  $       │  %       │   │ *        │ 7        │ 8        │ 9        │          │
+           &kp EXCL   &kp AT     &kp HASH   &kp DLLR   &kp PRCNT      &kp ASTRK  &kp N7     &kp N8     &kp N9     &trans
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│  \       │  '       │ ( / <    │ ) / >    │  %       │   │ -        │ 4        │ 5        │ 6        │  0       │
            &kp BSLH   &kp SQT    &lparlt    &rpargt    &kp PRCNT      &kp MINUS  &kp N4     &kp N5     &kp N6     &kp N0
