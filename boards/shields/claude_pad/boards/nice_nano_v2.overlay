@@ -1,0 +1,35 @@
+/*
+ * SPI bus for the nice!view, same as ZMK's nice_view_adapter shield except
+ * CS is on D0 (P0.08) instead of D1 (P0.06) -- that is how it is soldered.
+ */
+
+&pinctrl {
+    spi0_default: spi0_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 20)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 17)>,
+                <NRF_PSEL(SPIM_MISO, 0, 25)>;
+        };
+    };
+    spi0_sleep: spi0_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 20)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 17)>,
+                <NRF_PSEL(SPIM_MISO, 0, 25)>;
+            low-power-enable;
+        };
+    };
+};
+
+nice_view_spi: &spi0 {
+    compatible = "nordic,nrf-spim";
+    pinctrl-0 = <&spi0_default>;
+    pinctrl-1 = <&spi0_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&pro_micro 0 GPIO_ACTIVE_HIGH>;
+};
+
+/* Keep the debug UART off P0.08 so it can drive the display's CS. */
+&uart0 {
+    status = "disabled";
+};
