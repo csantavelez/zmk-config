@@ -20,8 +20,8 @@ Context for the ZMK config work. Hardware is built and soldered; firmware is nex
 | Function | Board label | nRF pin | pro_micro index |
 |---|---|---|---|
 | nice!view SCS (CS) | 008 | P0.08 | 0 (D0) — NOT the default D1, override needed |
-| nice!view SI (MOSI) | 017 | P0.17 | 2 (D2) — default |
-| nice!view SCLK (SCK) | 020 | P0.20 | 3 (D3) — default |
+| nice!view SCLK (SCK) | 017 | P0.17 | 2 (D2) — swapped vs. the usual wiring |
+| nice!view SI (MOSI) | 020 | P0.20 | 3 (D3) — swapped vs. the usual wiring |
 | nice!view 3V-5V | VCC (3.3 V) | — | — |
 | nice!view GND | GND | — | — |
 | Encoder A | 022 | P0.22 | 4 |
