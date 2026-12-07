@@ -119,6 +119,15 @@ static int host_uart_init(void) {
 SYS_INIT(host_uart_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
 lv_obj_t *zmk_display_status_screen(void) {
+    /* The panel is mounted the other way up in the case. LVGL can flip 180
+     * degrees during flush, which it only refuses on a full-refresh display
+     * -- and ZMK leaves LV_Z_FULL_REFRESH off. */
+    lv_disp_t *disp = lv_disp_get_default();
+    if (disp != NULL) {
+        disp->driver->sw_rotate = 1;
+        lv_disp_set_rotation(disp, LV_DISP_ROT_180);
+    }
+
     lv_obj_t *screen = lv_obj_create(NULL);
 
     model_label = lv_label_create(screen);
