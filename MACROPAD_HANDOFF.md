@@ -81,7 +81,12 @@ The screen is fed by Claude Code's statusline hook. In `~/.claude/settings.json`
 ```
 
 Settings are read when a session starts, so an already-open session will not
-pick this up — open a new one. The pad shows the model of whichever session
+pick this up. Confirmed firing from a terminal `claude` session; the desktop
+app appears to need a full restart, not just a new tab.
+
+Each run overwrites `$TMPDIR/claude_pad_status.log` with one line saying what
+it wrote and where. If the screen looks stale, read that first: it separates
+"the hook never ran" from "the hook ran and the write failed". The pad shows the model of whichever session
 last rendered its status line, and keeps showing it once they are all closed.
 
 To test the firmware without the hook, write to the pad directly:

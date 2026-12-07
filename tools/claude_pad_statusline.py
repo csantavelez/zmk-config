@@ -10,32 +10,55 @@ them in the statusline payload, so there is nothing here to forward.
 
 Set CLAUDE_PAD_PORT to pin the device if you have other boards plugged in;
 otherwise the first matching port wins.
+
+Every run overwrites a one-line report at $TMPDIR/claude_pad_status.log, so
+"is the hook even running?" is answerable without guessing. It overwrites
+rather than appends because this runs on every render.
 """
 
 import glob
 import json
 import os
 import sys
+import tempfile
+import time
 
 PORT_GLOB = "/dev/cu.usbmodem*"  # cu, not tty: tty blocks waiting for carrier
+REPORT = os.path.join(tempfile.gettempdir(), "claude_pad_status.log")
+
+
+def report(message):
+    try:
+        with open(REPORT, "w") as fh:
+            fh.write("{} {}\n".format(time.strftime("%H:%M:%S"), message))
+    except OSError:
+        pass
 
 
 def push(text):
     port = os.environ.get("CLAUDE_PAD_PORT")
     candidates = [port] if port else sorted(glob.glob(PORT_GLOB))
+    if not candidates:
+        report("no port matching " + PORT_GLOB)
+        return
+
+    errors = []
     for candidate in candidates:
         try:
             with open(candidate, "w") as fh:
                 fh.write(text + "\n")
+            report("wrote {!r} to {}".format(text, candidate))
             return
-        except OSError:
-            continue
+        except OSError as err:
+            errors.append("{}: {}".format(candidate, err))
+    report("all ports failed: " + "; ".join(errors))
 
 
 def main():
     try:
         payload = json.load(sys.stdin)
-    except (ValueError, OSError):
+    except (ValueError, OSError) as err:
+        report("bad payload: {}".format(err))
         return 0
 
     model = (payload.get("model") or {}).get("display_name") or "?"
