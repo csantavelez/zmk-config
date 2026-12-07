@@ -1,0 +1,11 @@
+config CLAUDE_PAD_STATUS
+    bool "Claude pad landscape status screen"
+    depends on ZMK_DISPLAY
+    select LV_FONT_MONTSERRAT_14
+    select LV_FONT_MONTSERRAT_18
+    help
+      Replaces nice!view's rotated status widget with one drawn the long way
+      round, for a display mounted above the keys rather than beside them.
+      Shows the model and reasoning effort that the host pushes over USB
+      serial. Requires NICE_VIEW_WIDGET_STATUS=n, since both provide
+      zmk_display_status_screen().

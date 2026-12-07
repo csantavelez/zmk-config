@@ -32,3 +32,10 @@
         triggers-per-rotation = <20>;
     };
 };
+
+/* USB serial the host statusline hook pushes model/effort down. */
+&zephyr_udc0 {
+    host_uart: host_uart {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
