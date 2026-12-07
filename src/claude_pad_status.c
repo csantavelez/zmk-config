@@ -2,8 +2,8 @@
  * Landscape status screen for the Claude pad.
  *
  * The nice!view sits above the keys with its long edge horizontal, so this
- * draws straight onto the native 160x68. ZMK's own nice_view widget rotates
- * its canvases 90 degrees for a Corne, where the display stands on end.
+ * draws onto the native 160x68. ZMK's own nice_view widget rotates its
+ * canvases 90 degrees for a Corne, where the display stands on end.
  *
  * The host's statusline hook writes one line per update to the pad's USB
  * serial port: "<model>|<effort>\n". Anything else on that port is ignored.
@@ -26,14 +26,52 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define HOST_LINE_MAX 64
 
+#define SCREEN_W 160
+#define SCREEN_H 68
+#define SCREEN_PX (SCREEN_W * SCREEN_H)
+
+/* Matches nice!view's uninverted scheme. */
+#define PAD_BACKGROUND lv_color_white()
+#define PAD_FOREGROUND lv_color_black()
+
 static const struct device *const host_uart = DEVICE_DT_GET(DT_NODELABEL(host_uart));
 
-static lv_obj_t *model_label;
-static lv_obj_t *effort_label;
+static lv_obj_t *canvas;
+static lv_color_t canvas_buf[SCREEN_PX];
+
+static char model_text[HOST_LINE_MAX] = "no host";
+static char effort_text[HOST_LINE_MAX];
 
 /* Handed from the UART ISR to the display work queue. */
 static char host_line[HOST_LINE_MAX];
 static struct k_spinlock host_line_lock;
+
+static void redraw(void) {
+    lv_draw_label_dsc_t model_dsc;
+    lv_draw_label_dsc_init(&model_dsc);
+    model_dsc.color = PAD_FOREGROUND;
+    model_dsc.font = &lv_font_montserrat_18;
+
+    lv_draw_label_dsc_t effort_dsc;
+    lv_draw_label_dsc_init(&effort_dsc);
+    effort_dsc.color = PAD_FOREGROUND;
+    effort_dsc.font = &lv_font_montserrat_14;
+
+    lv_canvas_fill_bg(canvas, PAD_BACKGROUND, LV_OPA_COVER);
+    lv_canvas_draw_text(canvas, 4, 8, SCREEN_W - 8, &model_dsc, model_text);
+    lv_canvas_draw_text(canvas, 4, 38, SCREEN_W - 8, &effort_dsc, effort_text);
+
+    /* The panel is mounted upside down. Turning the canvas is reliable where
+     * asking LVGL to rotate the display was not -- this buffer is one
+     * lv_color_t per pixel, so a 180 degree turn is simply its reverse. */
+    for (size_t i = 0, j = SCREEN_PX - 1; i < j; i++, j--) {
+        lv_color_t tmp = canvas_buf[i];
+        canvas_buf[i] = canvas_buf[j];
+        canvas_buf[j] = tmp;
+    }
+
+    lv_obj_invalidate(canvas);
+}
 
 static void apply_host_line(struct k_work *work) {
     static char shown[HOST_LINE_MAX];
@@ -53,11 +91,15 @@ static void apply_host_line(struct k_work *work) {
     char *sep = strchr(line, '|');
     if (sep != NULL) {
         *sep = '\0';
-        lv_label_set_text(effort_label, sep + 1);
+        strncpy(effort_text, sep + 1, sizeof(effort_text) - 1);
+        effort_text[sizeof(effort_text) - 1] = '\0';
     } else {
-        lv_label_set_text(effort_label, "");
+        effort_text[0] = '\0';
     }
-    lv_label_set_text(model_label, line);
+    strncpy(model_text, line, sizeof(model_text) - 1);
+    model_text[sizeof(model_text) - 1] = '\0';
+
+    redraw();
 }
 
 static K_WORK_DEFINE(host_line_work, apply_host_line);
@@ -119,30 +161,13 @@ static int host_uart_init(void) {
 SYS_INIT(host_uart_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
 lv_obj_t *zmk_display_status_screen(void) {
-    /* The panel is mounted the other way up in the case. LVGL can flip 180
-     * degrees during flush, which it only refuses on a full-refresh display
-     * -- and ZMK leaves LV_Z_FULL_REFRESH off. */
-    lv_disp_t *disp = lv_disp_get_default();
-    if (disp != NULL) {
-        disp->driver->sw_rotate = 1;
-        lv_disp_set_rotation(disp, LV_DISP_ROT_180);
-    }
-
     lv_obj_t *screen = lv_obj_create(NULL);
 
-    model_label = lv_label_create(screen);
-    lv_obj_set_style_text_font(model_label, &lv_font_montserrat_18, LV_PART_MAIN);
-    lv_label_set_long_mode(model_label, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(model_label, 156);
-    lv_obj_align(model_label, LV_ALIGN_TOP_LEFT, 2, 8);
-    lv_label_set_text(model_label, "no host");
+    canvas = lv_canvas_create(screen);
+    lv_canvas_set_buffer(canvas, canvas_buf, SCREEN_W, SCREEN_H, LV_IMG_CF_TRUE_COLOR);
+    lv_obj_align(canvas, LV_ALIGN_TOP_LEFT, 0, 0);
 
-    effort_label = lv_label_create(screen);
-    lv_obj_set_style_text_font(effort_label, &lv_font_montserrat_14, LV_PART_MAIN);
-    lv_label_set_long_mode(effort_label, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(effort_label, 156);
-    lv_obj_align(effort_label, LV_ALIGN_TOP_LEFT, 2, 38);
-    lv_label_set_text(effort_label, "");
+    redraw();
 
     return screen;
 }
