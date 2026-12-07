@@ -80,9 +80,24 @@ The screen is fed by Claude Code's statusline hook. In `~/.claude/settings.json`
 }
 ```
 
-Settings are read when a session starts, so an already-open session will not
-pick this up. Confirmed firing from a terminal `claude` session; the desktop
-app appears to need a full restart, not just a new tab.
+The desktop app never calls statusLine -- only the terminal UI does, confirmed
+by watching the report file while both were running. So the same script is
+also registered as a `Stop` and `SessionStart` hook, which do fire everywhere:
+
+```json
+"hooks": {
+  "Stop":         [{"hooks": [{"type": "command", "command": "<this script>", "timeout": 10}]}],
+  "SessionStart": [{"hooks": [{"type": "command", "command": "<this script>", "timeout": 10}]}]
+}
+```
+
+Hook payloads carry only `transcript_path`, so the script reads the model and
+effort back out of the transcript's last assistant entry (`message.model` and
+`effort`). It reads the last 256 KB rather than the whole file: 31 ms on a
+3.3 MB transcript.
+
+Weekly and daily limits are not available anywhere on the host -- not in the
+statusline payload, not in the transcript, and no CLI reports them.
 
 Each run overwrites `$TMPDIR/claude_pad_status.log` with one line saying what
 it wrote and where. If the screen looks stale, read that first: it separates
