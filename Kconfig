@@ -1,6 +1,7 @@
 config CLAUDE_PAD_STATUS
     bool "Claude pad landscape status screen"
     depends on ZMK_DISPLAY
+    select LV_USE_LABEL
     select LV_FONT_MONTSERRAT_14
     select LV_FONT_MONTSERRAT_18
     help
