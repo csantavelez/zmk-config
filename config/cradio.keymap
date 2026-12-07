@@ -8,6 +8,13 @@
 // Home row mods macro
 // #define HYPR LC(LA(LG(LSHFT)))
 #define HYPR(k1) &kp LC(LA(LG(LS(k1))))
+
+// Host is Colemak: the letter "o" arrives as the SEMI keycode, so caps_word
+// must keep going on it (and on MINUS for SCREAMING-KEBAB).
+&caps_word {
+    continue-list = <UNDERSCORE BACKSPACE DELETE SEMI MINUS>;
+};
+
 / {
     behaviors {
         ht: hold_tap {

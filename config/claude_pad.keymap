@@ -1,0 +1,65 @@
+// Claude macro pad
+//
+//   [ nice!view ]  (ENC)
+//   [ K1 ][ K2 ][ K3 ]
+//
+// The pad is a picker driver: the encoder opens /model, turning moves the
+// selection, K3 confirms, K2 backs out.
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+
+#define BASE 0
+#define FN   1
+
+/ {
+    behaviors {
+        // Encoder rotation can only drive sensor behaviors; the *_kp variants
+        // take keycodes, so macros need the plain rotate behavior.
+        enc_session: enc_session {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&cc_clear>, <&cc_compact>;
+        };
+    };
+
+    macros {
+        // The host OS layout is Colemak (see cradio.keymap), so this is the
+        // QWERTY-position spelling of "/model": m o d e l -> M SEMI G K U.
+        cc_model: cc_model {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp SLASH &kp M &kp SEMI &kp G &kp K &kp U &kp ENTER>;
+        };
+        // "/clear" -> c l e a r -> C U K A S
+        cc_clear: cc_clear {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp SLASH &kp C &kp U &kp K &kp A &kp S &kp ENTER>;
+        };
+        // "/compact" -> c o m p a c t -> C SEMI M R A C F
+        cc_compact: cc_compact {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp SLASH &kp C &kp SEMI &kp M &kp R &kp A &kp C &kp F &kp ENTER>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            //      K1 mic     K2 stop    K3 enter/FN     encoder press
+            bindings = <&kp F13  &kp ESC  &lt FN ENTER  &cc_model>;
+            sensor-bindings = <&inc_dec_kp DOWN UP>;
+        };
+
+        // Hold K3.
+        fn_layer {
+            //      copy        paste      (held)          bootloader
+            bindings = <&kp LG(C)  &kp LG(V)  &trans  &bootloader>;
+            sensor-bindings = <&enc_session>;
+        };
+    };
+};
