@@ -32,6 +32,8 @@ Context for the ZMK config work. Hardware is built and soldered; firmware is nex
 | K3 | 106 | P1.06 | 9 |
 | Encoder C + all key/push grounds | GND | — | — |
 
+The nice!view is mounted upside down relative to its native scan order, so the firmware flips the screen 180°.
+
 ## Firmware notes
 - ZMK, board `nice_nano_v2` (or nice_nano), shield: custom (e.g. `claude_pad`) + `nice_view`.
 - kscan: `zmk,kscan-gpio-direct`, 4 inputs (K1, K2, K3, encoder push), `(GPIO_ACTIVE_LOW | GPIO_PULL_UP)`.
