@@ -69,3 +69,26 @@ Layer 1 (encoder held):
 1. Create shield files (`.overlay`, `.keymap`, `.conf`, `Kconfig.shield`, `Kconfig.defconfig`, `.zmk.yml`) in the zmk-config repo.
 2. Add to `build.yaml`: `board: nice_nano_v2`, `shield: claude_pad nice_view`.
 3. Build via GitHub Actions, flash UF2 (double-tap RST), test each key, encoder, screen.
+
+## Host setup
+The screen is fed by Claude Code's statusline hook. In `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "/Users/santa/zmk-config/tools/claude_pad_statusline.py"
+}
+```
+
+Settings are read when a session starts, so an already-open session will not
+pick this up — open a new one. The pad shows the model of whichever session
+last rendered its status line, and keeps showing it once they are all closed.
+
+To test the firmware without the hook, write to the pad directly:
+
+```
+printf 'Opus 5|high\n' > /dev/cu.usbmodem312301
+```
+
+Use `cu`, not `tty`: `tty` blocks waiting for carrier detect. Set
+`CLAUDE_PAD_PORT` if other boards are plugged in.
