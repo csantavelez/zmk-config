@@ -1,0 +1,7 @@
+if SHIELD_CYOA
+
+# Max 16 characters in keyboard name
+config ZMK_KEYBOARD_NAME
+    default "CYOA Ortho"
+
+endif
