@@ -1,0 +1,23 @@
+/*
+ * Switch test: every row types A-L, alternating direction (A-L, L-A, ...),
+ * so a dead or swapped key shows as a gap or an out-of-order letter.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        test_layer {
+            bindings = <
+            &kp A  &kp B  &kp C  &kp D  &kp E  &kp F  &kp G  &kp H  &kp I  &kp J  &kp K  &kp L
+            &kp L  &kp K  &kp J  &kp I  &kp H  &kp G  &kp F  &kp E  &kp D  &kp C  &kp B  &kp A
+            &kp A  &kp B  &kp C  &kp D  &kp E  &kp F  &kp G  &kp H  &kp I  &kp J  &kp K  &kp L
+            &kp L  &kp K  &kp J  &kp I  &kp H  &kp G  &kp F  &kp E  &kp D  &kp C  &kp B  &kp A
+            &kp A  &kp B  &kp C  &kp D  &kp E  &kp F  &kp G  &kp H  &kp I  &kp J  &kp K  &kp L
+            >;
+        };
+    };
+};
