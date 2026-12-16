@@ -1,5 +1,7 @@
 #!/usr/bin/osascript -l JavaScript
-// Mirrors the Mac's current track to the macro pad as "<title>|<artist>\n".
+// Prints the Mac's current track as "<title>|<artist>\n" every few seconds.
+// This is not part of main.swift because macOS only lets Apple-signed programs,
+// such as osascript, read the current track.
 // Run with --test to check the formatting.
 //
 // ponytail: MediaRemote is a private framework, so a macOS update can break
@@ -13,10 +15,6 @@ const POLL_SECONDS = 2;
 const TITLE_MAX = 40;
 const ARTIST_MAX = 22;
 
-// Looked up by USB name so other boards never get written to.
-const SEND = `port=$(ioreg -r -n "Claude Pad" -l | sed -n 's/.*"IOCalloutDevice" = "\\(.*\\)"/\\1/p' | head -1)
-[ -z "$port" ] || printf '%s\\n' "$LINE" > "$port"`;
-
 // The pad's font is ASCII only, and "|" separates the fields.
 function clean(text, max) {
     const ascii = $(text || '').stringByApplyingTransformReverse('Any-Latin; Latin-ASCII', false).js;
@@ -24,7 +22,9 @@ function clean(text, max) {
 }
 
 function format(title, artist) {
-    return `${clean(title, TITLE_MAX) || 'Nothing playing'}|${clean(artist, ARTIST_MAX)}`;
+    // YouTube's auto-generated music channels are named "<artist> - Topic".
+    const name = (artist || '').replace(/ - Topic$/, '');
+    return `${clean(title, TITLE_MAX) || 'Nothing playing'}|${clean(name, ARTIST_MAX)}`;
 }
 
 function currentTrack() {
@@ -42,6 +42,7 @@ function test() {
     check(format(), 'Nothing playing|');
     check(format('Canción | del Mariachi', undefined), 'Cancion / del Mariachi|');
     check(format('Don’t Stop 🎉', 'Beyoncé'), "Don't Stop|Beyonce");
+    check(format('Thinking of a Place', 'The War On Drugs - Topic'), 'Thinking of a Place|The War On Drugs');
     check(format('x'.repeat(99), 'y'.repeat(99)).length, 63);
     return 'ok';
 }
@@ -50,18 +51,9 @@ function run(argv) {
     if (argv[0] === '--test') return test();
 
     $.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/MediaRemote.framework/').load;
-    const app = Application.currentApplication();
-    app.includeStandardAdditions = true;
-
-    // Resent every time, so a replugged pad catches up; it ignores repeats.
+    const stdout = $.NSFileHandle.fileHandleWithStandardOutput;
     while (true) {
-        try {
-            const line = currentTrack();
-            if (argv[0] === '--print') console.log(line);
-            else app.doShellScript(`LINE='${line.replace(/'/g, "'\\''")}'\n${SEND}`);
-        } catch (err) {
-            console.log(err); // e.g. unplugged mid-write; try again next time
-        }
+        stdout.writeData($(currentTrack() + '\n').dataUsingEncoding($.NSUTF8StringEncoding));
         delay(POLL_SECONDS);
     }
 }

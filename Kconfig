@@ -1,6 +1,6 @@
 config CLAUDE_PAD_STATUS
     bool "Macro pad landscape now-playing screen"
-    depends on ZMK_DISPLAY
+    depends on ZMK_DISPLAY && ZMK_BLE
     select LV_USE_IMG
     select LV_USE_CANVAS
     select LV_FONT_MONTSERRAT_14
@@ -8,6 +8,6 @@ config CLAUDE_PAD_STATUS
     help
       Replaces nice!view's rotated status widget with one drawn the long way
       round, for a display mounted above the keys rather than beside them.
-      Shows the track title and artist that the host pushes over USB
-      serial. Requires NICE_VIEW_WIDGET_STATUS=n, since both provide
+      Shows the track title and artist that the host sends over
+      Bluetooth. Requires NICE_VIEW_WIDGET_STATUS=n, since both provide
       zmk_display_status_screen().

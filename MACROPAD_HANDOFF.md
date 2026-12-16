@@ -64,33 +64,35 @@ The nice!view is mounted upside down relative to its native scan order, so the f
 3. Build via GitHub Actions, flash UF2 (double-tap RST), test each key, encoder, screen.
 
 ## Host setup
-The screen shows the current track, sent by `tools/now_playing.js`. It asks
-macOS what is playing every 2 seconds and writes `<title>|<artist>` to the
-pad's USB serial port, which it finds by the USB name "Claude Pad". Start it
-now and at every login:
+The screen shows the current track, sent over Bluetooth by a small Mac helper.
+The pad must be paired with the Mac; USB is only for power and flashing. To
+build the helper and start it now and at every login:
 
 ```
-cp tools/local.macropad.now-playing.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.macropad.now-playing.plist
+tools/now_playing/install.sh
 ```
 
-To stop it, run `launchctl bootout gui/$(id -u)/local.macropad.now-playing`
-and delete the copied plist.
+macOS asks once whether "Macropad Now Playing" may use Bluetooth: allow it.
+It asks again after a rebuild.
 
-It reads the track through MediaRemote, a private macOS framework (works on
-26.7), so a macOS update can break it. The pad's font is ASCII only: accents
-are dropped and other scripts are romanized.
+How it works: `track.js` asks macOS what is playing every 2 seconds, and
+`main.swift` writes `<title>|<artist>` to a Bluetooth characteristic defined in
+`src/claude_pad_status.c`. The UUIDs must match in both.
+
+`track.js` uses MediaRemote, a private macOS framework (works on 26.7), so a
+macOS update can break it. The pad's font is ASCII only: accents are dropped
+and other scripts are romanized.
 
 If the screen looks wrong:
 
-- "no host": nothing has reached the pad since it was plugged in.
-- "Nothing playing" during playback: run `tools/now_playing.js --print` to see
+- "no host": nothing has reached the pad since it powered on. Read
+  `~/Library/Logs/macropad-now-playing.log`; a working start ends in "ready".
+- "Nothing playing" during playback: run `tools/now_playing/track.js` to see
   what macOS reports.
+- The log says the pad has no track service, but the firmware is current: macOS
+  remembers the old service list. Remove the pad in Bluetooth settings, flash
+  the `settings_reset` build to clear its side, reflash the pad, and pair again.
 
-To test the firmware without the helper, write to the pad directly:
-
-```
-printf 'Title|Artist\n' > /dev/cu.usbmodem312301
-```
-
-Use `cu`, not `tty`: `tty` blocks waiting for carrier detect.
+To remove it, run `launchctl bootout gui/$(id -u)/local.macropad.now-playing`,
+then delete `~/Library/LaunchAgents/local.macropad.now-playing.plist` and
+`~/Applications/Macropad Now Playing.app`.
