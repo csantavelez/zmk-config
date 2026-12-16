@@ -33,7 +33,7 @@
     };
 };
 
-/* USB serial the host statusline hook pushes model/effort down. */
+/* USB serial the host sends the current track down. */
 &zephyr_udc0 {
     host_uart: host_uart {
         compatible = "zephyr,cdc-acm-uart";

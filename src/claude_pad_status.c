@@ -1,12 +1,12 @@
 /*
- * Landscape status screen for the Claude pad.
+ * Landscape now-playing screen for the macro pad.
  *
  * The nice!view sits above the keys with its long edge horizontal, so this
  * draws onto the native 160x68. ZMK's own nice_view widget rotates its
  * canvases 90 degrees for a Corne, where the display stands on end.
  *
- * The host's statusline hook writes one line per update to the pad's USB
- * serial port: "<model>|<effort>\n". Anything else on that port is ignored.
+ * tools/now_playing.js on the host writes the current track to the pad's USB
+ * serial port: "<title>|<artist>\n".
  *
  * SPDX-License-Identifier: MIT
  */
@@ -29,6 +29,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define SCREEN_W 160
 #define SCREEN_H 68
 #define SCREEN_PX (SCREEN_W * SCREEN_H)
+#define ARTIST_Y 48
 
 /* Matches nice!view's uninverted scheme. */
 #define PAD_BACKGROUND lv_color_white()
@@ -39,27 +40,34 @@ static const struct device *const host_uart = DEVICE_DT_GET(DT_NODELABEL(host_ua
 static lv_obj_t *canvas;
 static lv_color_t canvas_buf[SCREEN_PX];
 
-static char model_text[HOST_LINE_MAX] = "no host";
-static char effort_text[HOST_LINE_MAX];
+static char title_text[HOST_LINE_MAX] = "no host";
+static char artist_text[HOST_LINE_MAX];
 
 /* Handed from the UART ISR to the display work queue. */
 static char host_line[HOST_LINE_MAX];
 static struct k_spinlock host_line_lock;
 
 static void redraw(void) {
-    lv_draw_label_dsc_t model_dsc;
-    lv_draw_label_dsc_init(&model_dsc);
-    model_dsc.color = PAD_FOREGROUND;
-    model_dsc.font = &lv_font_montserrat_18;
+    lv_draw_label_dsc_t title_dsc;
+    lv_draw_label_dsc_init(&title_dsc);
+    title_dsc.color = PAD_FOREGROUND;
+    title_dsc.font = &lv_font_montserrat_18;
 
-    lv_draw_label_dsc_t effort_dsc;
-    lv_draw_label_dsc_init(&effort_dsc);
-    effort_dsc.color = PAD_FOREGROUND;
-    effort_dsc.font = &lv_font_montserrat_14;
+    lv_draw_label_dsc_t artist_dsc;
+    lv_draw_label_dsc_init(&artist_dsc);
+    artist_dsc.color = PAD_FOREGROUND;
+    artist_dsc.font = &lv_font_montserrat_14;
+    artist_dsc.flag = LV_TEXT_FLAG_EXPAND; /* one line, cut at the edge */
+
+    lv_draw_rect_dsc_t artist_bg_dsc;
+    lv_draw_rect_dsc_init(&artist_bg_dsc);
+    artist_bg_dsc.bg_color = PAD_BACKGROUND;
 
     lv_canvas_fill_bg(canvas, PAD_BACKGROUND, LV_OPA_COVER);
-    lv_canvas_draw_text(canvas, 4, 8, SCREEN_W - 8, &model_dsc, model_text);
-    lv_canvas_draw_text(canvas, 4, 38, SCREEN_W - 8, &effort_dsc, effort_text);
+    lv_canvas_draw_text(canvas, 4, 5, SCREEN_W - 8, &title_dsc, title_text);
+    /* The title gets two lines; blank out a third before drawing the artist. */
+    lv_canvas_draw_rect(canvas, 0, ARTIST_Y, SCREEN_W, SCREEN_H - ARTIST_Y, &artist_bg_dsc);
+    lv_canvas_draw_text(canvas, 4, ARTIST_Y, SCREEN_W - 8, &artist_dsc, artist_text);
 
     /* The panel is mounted upside down. Turning the canvas is reliable where
      * asking LVGL to rotate the display was not -- this buffer is one
@@ -81,7 +89,7 @@ static void apply_host_line(struct k_work *work) {
     memcpy(line, host_line, sizeof(line));
     k_spin_unlock(&host_line_lock, key);
 
-    /* The statusline hook fires on every render, so most lines are repeats.
+    /* The host resends the track every few seconds, so most lines are repeats.
      * Redrawing each one would churn the display for nothing. */
     if (strcmp(line, shown) == 0) {
         return;
@@ -91,13 +99,13 @@ static void apply_host_line(struct k_work *work) {
     char *sep = strchr(line, '|');
     if (sep != NULL) {
         *sep = '\0';
-        strncpy(effort_text, sep + 1, sizeof(effort_text) - 1);
-        effort_text[sizeof(effort_text) - 1] = '\0';
+        strncpy(artist_text, sep + 1, sizeof(artist_text) - 1);
+        artist_text[sizeof(artist_text) - 1] = '\0';
     } else {
-        effort_text[0] = '\0';
+        artist_text[0] = '\0';
     }
-    strncpy(model_text, line, sizeof(model_text) - 1);
-    model_text[sizeof(model_text) - 1] = '\0';
+    strncpy(title_text, line, sizeof(title_text) - 1);
+    title_text[sizeof(title_text) - 1] = '\0';
 
     redraw();
 }

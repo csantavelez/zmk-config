@@ -47,20 +47,13 @@ The nice!view is mounted upside down relative to its native scan order, so the f
   ```
 - Nothing else uses P0.08.
 
-## Keymap intent (for Claude Code)
-Base layer:
-- K1: `1` (yes / accept in permission prompts)
-- K2: `Esc` (interrupt / reject)
-- K3: `Shift+Tab` (cycle normal → auto-accept → plan)
-- Encoder turn: `Up` / `Down` (navigate options, prompt history)
-- Encoder press: `Enter` (hold → layer 1, e.g. `&lt 1 ENTER` or hold-tap)
-
-Layer 1 (encoder held):
-- K1: OS dictation / push-to-talk hotkey (Mic)
-- K2: macro `/clear` + Enter
-- K3: macro `/compact` + Enter
-- Encoder turn: volume or page up/down
-- Somewhere reachable: `&bootloader`, `&bt BT_CLR`, `&bt BT_SEL 0`
+## Keymap
+- K1: previous track
+- K2: play/pause
+- K3: next track (hold: layer 1)
+- Encoder turn: volume
+- Encoder press: mute
+- Hold K3 + encoder press: `&bootloader`, for reflashing
 
 ## Done so far
 - Case STLs printed/printable; switches, encoder, nice!view, controller soldered per pin map above.
@@ -71,44 +64,33 @@ Layer 1 (encoder held):
 3. Build via GitHub Actions, flash UF2 (double-tap RST), test each key, encoder, screen.
 
 ## Host setup
-The screen is fed by Claude Code's statusline hook. In `~/.claude/settings.json`:
-
-```json
-"statusLine": {
-  "type": "command",
-  "command": "/Users/santa/zmk-config/tools/claude_pad_statusline.py"
-}
-```
-
-The desktop app never calls statusLine -- only the terminal UI does, confirmed
-by watching the report file while both were running. So the same script is
-also registered as a `Stop` and `SessionStart` hook, which do fire everywhere:
-
-```json
-"hooks": {
-  "Stop":         [{"hooks": [{"type": "command", "command": "<this script>", "timeout": 10}]}],
-  "SessionStart": [{"hooks": [{"type": "command", "command": "<this script>", "timeout": 10}]}]
-}
-```
-
-Hook payloads carry only `transcript_path`, so the script reads the model and
-effort back out of the transcript's last assistant entry (`message.model` and
-`effort`). It reads the last 256 KB rather than the whole file: 31 ms on a
-3.3 MB transcript.
-
-Weekly and daily limits are not available anywhere on the host -- not in the
-statusline payload, not in the transcript, and no CLI reports them.
-
-Each run overwrites `$TMPDIR/claude_pad_status.log` with one line saying what
-it wrote and where. If the screen looks stale, read that first: it separates
-"the hook never ran" from "the hook ran and the write failed". The pad shows the model of whichever session
-last rendered its status line, and keeps showing it once they are all closed.
-
-To test the firmware without the hook, write to the pad directly:
+The screen shows the current track, sent by `tools/now_playing.js`. It asks
+macOS what is playing every 2 seconds and writes `<title>|<artist>` to the
+pad's USB serial port, which it finds by the USB name "Claude Pad". Start it
+now and at every login:
 
 ```
-printf 'Opus 5|high\n' > /dev/cu.usbmodem312301
+cp tools/local.macropad.now-playing.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.macropad.now-playing.plist
 ```
 
-Use `cu`, not `tty`: `tty` blocks waiting for carrier detect. Set
-`CLAUDE_PAD_PORT` if other boards are plugged in.
+To stop it, run `launchctl bootout gui/$(id -u)/local.macropad.now-playing`
+and delete the copied plist.
+
+It reads the track through MediaRemote, a private macOS framework (works on
+26.7), so a macOS update can break it. The pad's font is ASCII only: accents
+are dropped and other scripts are romanized.
+
+If the screen looks wrong:
+
+- "no host": nothing has reached the pad since it was plugged in.
+- "Nothing playing" during playback: run `tools/now_playing.js --print` to see
+  what macOS reports.
+
+To test the firmware without the helper, write to the pad directly:
+
+```
+printf 'Title|Artist\n' > /dev/cu.usbmodem312301
+```
+
+Use `cu`, not `tty`: `tty` blocks waiting for carrier detect.
