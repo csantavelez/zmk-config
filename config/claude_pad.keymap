@@ -1,0 +1,31 @@
+// Media macro pad
+//
+//   [ nice!view ]  (ENC)
+//   [ K1 ][ K2 ][ K3 ]
+//
+// The screen shows the current track, sent by tools/now_playing.
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+#define BASE 0
+#define FN   1
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        // This encoder is wired in reverse: the first binding is counter-clockwise.
+        base_layer {
+            //      K1 previous  K2 play/pause  K3 next/FN      encoder press
+            bindings = <&kp C_PREV   &kp C_PP       &lt FN C_NEXT   &kp C_MUTE>;
+            sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP>;
+        };
+
+        // Hold K3, press the encoder: reflash without opening the case.
+        fn_layer {
+            bindings = <&trans       &trans         &trans          &bootloader>;
+            sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP>;
+        };
+    };
+};
