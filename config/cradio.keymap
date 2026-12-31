@@ -52,6 +52,31 @@
     };
 
 
+    macros {
+        // Tap a key with HyprMac's Hypr key (Caps Lock remapped to F18) held.
+        hyprmac: hyprmac {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings
+                = <&macro_press &kp F18>
+                , <&macro_param_1to1>
+                , <&macro_tap &kp MACRO_PLACEHOLDER>
+                , <&macro_release &kp F18>
+                ;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        // Tri layer S + L. Combos run on the central, so this resets the dongle, not a half.
+        dongle_bootloader {
+            bindings = <&bootloader>;
+            key-positions = <11 18>;
+            layers = <3>;
+            timeout-ms = <100>;
+        };
+    };
+
     conditional_layers {
         compatible = "zmk,conditional-layers";
         tri_layer {
@@ -73,9 +98,10 @@
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│  Z       │  X       │  C       │  V       │  B       │   │  N       │  M       │ , ;      │ . :      │ / ?      │
           &ht LCTRL Z &ht LALT X &kp C      &kp V      &kp B          &kp N      &kp M      &semicomma &dotco     &kp FSLH
-        //╰──────────┴──────────┴──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┴──────────┴──────────╯
-                                          &ht LGUI TAB &lt 1 SPACE    &lt 2 ENTER &kp RSHFT
-        //                                 ╰──────────┴──────────╯   ╰──────────┴──────────╯
+        //╰──────────┴──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┴──────────╯
+        // Outer thumbs: HyprMac's Hypr key (F18) and ESC
+                                 &kp F18  &ht LGUI TAB &lt 1 SPACE    &lt 2 ENTER &kp RSHFT  &kp ESC
+        //                      ╰──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────╯
             >;
         };
 
@@ -90,9 +116,9 @@
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│ ` / ~    │  ^       │  [       │  ]       │   &      │   │ +        │ 1        │  2       │ 3        │  /       │
            &kp GRAVE  &kp CARET  &kp LBKT   &kp RBKT   &kp AMPS       &kp PLUS   &kp N1     &kp N2     &kp N3     &kp FSLH 
-        //╰──────────┴──────────┴──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┴──────────┴──────────╯
-                                    &kp RG(RC(RS(N4))) &trans         &trans     &trans
-        //                                 ╰──────────┴──────────╯   ╰──────────┴──────────╯
+        //╰──────────┴──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┴──────────╯
+                         &trans     &kp RG(RC(RS(N4))) &trans         &trans     &trans     &trans
+        //                      ╰──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────╯
             >;
         };
 
@@ -100,17 +126,18 @@
         right_layer {
             bindings = <
         //╭──────────┬──────────┬──────────┬──────────┬──────────╮   ╭──────────┬──────────┬──────────┬──────────┬──────────╮
-        //│          │          │          │          │          │   │          │          │          │          │          │
-           HYPR(Q)    HYPR(W)    HYPR(E)    HYPR(R)    HYPR(T)       &kp C_VOL_UP &kp RC(RS(TAB)) &kp C_BRI_DN &kp C_BRI_UP &kp RC(TAB)
+        //│  1       │  2       │  3       │  4       │ BRI UP   │   │ VOL UP   │ PREV TAB │ PREV WKSP│ NEXT WKSP│ NEXT TAB │
+           &kp N1     &kp N2     &kp N3     &kp N4     &kp C_BRI_UP  &kp C_VOL_UP &kp RC(RS(TAB)) &hyprmac LS(TAB) &hyprmac TAB &kp RC(TAB)
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│          │          │          │          │          │   │          │          │          │          │          │
-           &kp LSHFT  HYPR(S)    HYPR(D)    HYPR(F)    HYPR(G)        &kp C_MUTE  &kp LEFT  &kp DOWN   &kp UP     &kp RIGHT
+        //│ SHIFT    │ HYPR S   │ HYPR D   │ HYPR F   │ PLAY/PAUS│   │ MUTE     │ LEFT     │ DOWN     │ UP       │ RIGHT    │
+           &kp LSHFT  HYPR(S)    HYPR(D)    HYPR(F)    &kp C_PP      &kp C_MUTE  &kp LEFT  &kp DOWN   &kp UP     &kp RIGHT
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
-        //│          │          │          │          │          │   │          │          │          │          │          │
-         HYPR(LEFT) &kp LC(LEFT) &kp LC(RIGHT) HYPR(RIGHT) HYPR(B)    &kp C_VOL_DN &kp HOME &kp PG_DN  &kp PG_UP  &kp END
-        //╰──────────┴──────────┴──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┴──────────┴──────────╯
-                                            &trans     &trans         &trans    &kp RG(RC(Q))
-        //                                 ╰──────────┴──────────╯   ╰──────────┴──────────╯
+        //│ CTRL     │ ALT      │ CTRL+SHFT│ HYPR V   │ BRI DOWN │   │ VOL DOWN │ CMD LEFT │ PAGE DOWN│ PAGE UP  │ CMD RIGHT│
+           &kp LCTRL  &kp LALT   &kp LC(LSHFT) HYPR(V)  &kp C_BRI_DN &kp C_VOL_DN &kp LG(LEFT) &kp PG_DN  &kp PG_UP  &kp LG(RIGHT)
+        //╰──────────┴──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┴──────────╯
+        // Left thumb is HyprMac's Hypr key: it remaps Caps Lock to F18 and listens for F18.
+                                 &trans     &kp F18    &trans         &trans    &kp RG(RC(Q)) &trans
+        //                      ╰──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────╯
             >;
         };
         
@@ -125,9 +152,9 @@
         //├──────────┼──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┼──────────┤
         //│          │          │          │ CLEAR BT │PROFILE 2 │   │          │          │          │          │          │
             &trans     &trans     &trans    &bt BT_CLR &bt BT_SEL 2    &trans     &trans     &trans     &trans     &trans
-        //╰──────────┴──────────┴──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┴──────────┴──────────╯
-                                             &trans     &trans         &trans     &trans
-        //                                 ╰──────────┴──────────╯   ╰──────────┴──────────╯
+        //╰──────────┴──────────┼──────────┼──────────┼──────────┤   ├──────────┼──────────┼──────────┼──────────┴──────────╯
+                                  &trans     &trans     &trans         &trans     &trans     &trans
+        //                      ╰──────────┴──────────┴──────────╯   ╰──────────┴──────────┴──────────╯
             >;
         };
     };
