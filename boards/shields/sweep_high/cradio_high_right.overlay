@@ -1,6 +1,6 @@
 // Pin 115 (P1.15) is dead on this controller: O is wired to 101 (P1.01) instead.
 #define KEY2_GPIO &gpio1 1
-#include "cradio_left.overlay"
+#include "cradio_high_left.overlay"
 
 &default_transform {
     col-offset = <18>;
