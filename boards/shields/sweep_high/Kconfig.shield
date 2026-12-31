@@ -1,0 +1,5 @@
+config SHIELD_CRADIO_HIGH_LEFT
+    def_bool $(shields_list_contains,cradio_high_left)
+
+config SHIELD_CRADIO_HIGH_RIGHT
+    def_bool $(shields_list_contains,cradio_high_right)
